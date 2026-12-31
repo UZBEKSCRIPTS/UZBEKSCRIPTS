@@ -93,59 +93,22 @@ local function buildFani(root, skin)
 end
 
 ---------------- 2-titul: SHADOW ----------------
--- {nuqtalar x,y}, yuqori rang, pastki rang, shaffoflik, ikki tomonga
-local SHADOW_SHAPES = {
-	{{70,105,240,115,285,66,1325,66,1370,115,1540,105,1400,455,210,455}, rgb(255,0,20), rgb(255,0,20), 0.7, false},
-	{{90,122,230,126,285,72,1325,72,1380,126,1520,122,1385,442,225,442}, rgb(120,8,15), rgb(70,0,8), 0, false},
-	{{20,138,72,142,170,330,128,318}, rgb(60,30,35), rgb(120,10,20), 0, true},
-	{{66,135,104,146,188,335,150,318,96,235}, rgb(255,30,40), rgb(150,0,15), 0, true},
-	{{108,140,215,150,330,432,232,432,175,330}, rgb(35,8,10), rgb(15,3,5), 0, true},
-	{{280,73,1330,73,1428,182,1350,432,260,432,182,182}, rgb(75,60,62), rgb(45,20,24), 0, false},
-	{{283,81,1327,81,1416,183,1342,424,268,424,194,183}, rgb(8,6,8), rgb(14,5,7), 0, false},
-	{{132,155,232,208,322,418,268,412,190,300}, rgb(230,35,45), rgb(255,20,30), 0, true},
-	{{152,188,220,222,292,388,260,382}, rgb(55,40,42), rgb(25,8,10), 0, true},
-	{{168,436,300,428,292,446,200,450}, rgb(255,25,35), rgb(255,25,35), 0, true},
-}
-
--- ko'pburchakni yupqa qatorlar bilan to'ldiradi
-local function polygon(root, pts, top, bottom, alpha, mirror)
-	local xs, ys = {}, {}
-	for i = 1, #pts, 2 do
-		local x = mirror and 1610 - pts[i] or pts[i]
-		table.insert(xs, (x - 20) * 492 / 1570)
-		table.insert(ys, (pts[i + 1] - 60) * 136 / 400)
-	end
-	local minY, maxY = math.min(table.unpack(ys)), math.max(table.unpack(ys))
-	local y = minY
-	while y < maxY do
-		local mid, cuts = y + 1, {}
-		local j = #xs
-		for i = 1, #xs do
-			if (ys[i] > mid) ~= (ys[j] > mid) then
-				table.insert(cuts, xs[i] + (mid - ys[i]) / (ys[j] - ys[i]) * (xs[j] - xs[i]))
-			end
-			j = i
-		end
-		table.sort(cuts)
-		for i = 1, #cuts - 1, 2 do
-			local row = box(root, 0, 0, 0, 0, top:Lerp(bottom, (y - minY) / (maxY - minY)))
-			row.Position = UDim2.fromOffset(cuts[i], y)
-			-- shaffof shakllarda qatorlar ustma-ust tushmasin
-			row.Size = UDim2.fromOffset(cuts[i + 1] - cuts[i], alpha > 0 and 2 or 3)
-			row.BackgroundTransparency = alpha
-		end
-		y += 2
-	end
-end
-
 local function buildShadow(root, skin)
-	for _, v in ipairs(SHADOW_SHAPES) do
-		polygon(root, v[1], v[2], v[3], v[4], false)
-		if v[5] then polygon(root, v[1], v[2], v[3], v[4], true) end
+	local black = rgb(8, 6, 8)
+	-- tashqi qanotlar
+	for _, v in ipairs({{31, 41, -45}, {31, 95, 45}, {461, 41, 45}, {461, 95, -45}}) do
+		table.insert(skin.solids, shape(root, v[1], v[2], 78, 10, v[3], WHITE, 1))
 	end
-	box(root, 85, 80, 323, 2, rgb(75, 70, 75))
-	label(root, 110, 33, 276, 48, "SHADOW", 52, Enum.Font.GothamBlack, 3)
-	skin.nick = label(root, 90, 86, 316, 32, nick, 31, Enum.Font.GothamBold, 3)
+	-- uchli yon tomonlar
+	for _, x in ipairs({70, 422}) do
+		neon(shape(root, x, 68, 76, 76, 45, black, 2), 6, skin)
+	end
+	box(root, 70, 14, 352, 108, black, 0, 3)
+	for _, v in ipairs({{70, 12, 352, 5}, {70, 119, 352, 5}, {150, 5, 192, 4}, {150, 127, 192, 4}}) do
+		table.insert(skin.solids, box(root, v[1], v[2], v[3], v[4], WHITE, 2, 4))
+	end
+	label(root, 60, 20, 372, 62, "SHADOW", 56, Enum.Font.GothamBlack, 5)
+	skin.nick = label(root, 70, 82, 352, 34, nick, 30, Enum.Font.GothamBold, 5)
 end
 
 ---------------- 3-titul: MOST PLAYTIME ----------------
@@ -186,15 +149,8 @@ end
 
 ---------------- 4-titul: CONTENT CREATOR ----------------
 local function buildCreator(root, skin)
-	-- orqa fonsiz, faqat aylanib turadigan chetlar
-	local frame = box(root, 5, 5, 482, 126, BLACK, 26)
-	frame.BackgroundTransparency = 1
-	local edge = neon(frame, 6, skin)
-	skin.anim = function(t)
-		edge.Rotation = (t * 150) % 360
-	end
+	neon(box(root, 5, 5, 482, 126, rgb(5, 4, 10), 26), 5, skin)
 	skin.nick = label(root, 40, 14, 412, 60, nick, 56, Enum.Font.GothamBlack, 3)
-	new("UIStroke", {Thickness = 2, Color = BLACK}, skin.nick)
 	local pill = box(root, 50, 84, 392, 40, WHITE, 20, 2)
 	new("UIGradient", {Color = ColorSequence.new(rgb(35, 20, 235), rgb(175, 35, 230))}, pill)
 	local play = box(root, 69, 90, 28, 28, rgb(60, 80, 255), 14, 3)
